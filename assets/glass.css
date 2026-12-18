@@ -166,3 +166,65 @@ button:active:not(:disabled) { transform: scale(0.97); }
   .ts-sheet.bg-white { background: #fff !important; }
   header.sticky { background: rgba(246, 247, 251, 0.96) !important; }
 }
+
+/* ==========================================================================
+   Feinschliff / Layout-Korrekturen
+   ========================================================================== */
+
+/* Zahlenfelder ohne Pfeil-Spinner (wie iOS) */
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* Zeitfelder: nichts abschneiden, Picker-Symbol dezent */
+input[type="time"] { min-width: 0; font-variant-numeric: tabular-nums; }
+input[type="time"]::-webkit-calendar-picker-indicator { opacity: .35; margin-left: 2px; }
+@media (max-width: 420px) {
+  input[type="time"].text-\[26px\] { font-size: 23px; }
+}
+
+/* Tabellarische Ziffern für Stunden und Beträge */
+.ts-app { font-variant-numeric: tabular-nums; }
+
+/* Kalender-Kopfzeile darf umbrechen statt abgeschnitten zu werden */
+.shadow-card > .flex-wrap > .flex.items-center.gap-1\.5 { flex-wrap: wrap; row-gap: 8px; max-width: 100%; }
+@media (max-width: 639px) {
+  .shadow-card > .flex-wrap > .flex.items-center.gap-1\.5 { flex-wrap: nowrap; gap: 4px; }
+  .shadow-card > .flex-wrap select.h-10 { padding-left: 12px; padding-right: 26px; font-size: 14px; height: 36px; }
+  .shadow-card > .flex-wrap select.h-10 + svg { right: 8px !important; }
+  .shadow-card > .flex-wrap button[title$="Monat"] { width: 32px !important; height: 32px !important; flex-shrink: 0; }
+  .shadow-card > .flex-wrap button.h-9 { padding: 0 10px; margin-left: 0; }
+}
+
+/* Kalender: nie seitlich scrollen */
+.shadow-card .min-w-\[720px\] { min-width: 0; }
+
+/* Einträge im Kalender umbrechen statt abschneiden */
+.shadow-card .min-h-\[96px\] > .mt-1 > * { white-space: normal; overflow-wrap: anywhere; line-height: 1.2 !important; }
+
+/* Kalender auf dem Handy: ganze Woche passt auf den Bildschirm */
+@media (max-width: 639px) {
+  .shadow-card .grid-cols-\[52px_repeat\(7\2c minmax\(0\2c 1fr\)\)\] {
+    grid-template-columns: 34px repeat(7, minmax(0, 1fr));
+  }
+  .shadow-card .min-h-\[96px\] { min-height: 64px; padding: 3px 2px; }
+  .shadow-card .min-h-\[96px\] .w-7.h-7 { width: 24px; height: 24px; font-size: 13px; }
+  .shadow-card .min-h-\[96px\] > .mt-1 { margin-top: 2px; }
+  .shadow-card .min-h-\[96px\] > .flex.justify-between > :not(:first-child) { display: none; }
+  .shadow-card .min-h-\[96px\] > .flex.justify-between { justify-content: center; }
+  .shadow-card .min-h-\[96px\] > .mt-1 > * { text-align: center; padding-top: 3px !important; padding-bottom: 3px !important; font-size: 10px !important; padding-left: 2px !important; padding-right: 2px !important; border-radius: 6px; }
+  .shadow-card .grid > .bg-\[\#FAFAFA\].flex-col { padding-left: 0; padding-right: 0; }
+  .shadow-card .grid > .flex-col button[title^="Stundenzettel KW"] { width: 26px !important; height: 26px !important; }
+  .shadow-card .grid.text-\[11px\] { font-size: 10px; letter-spacing: 0; }
+}
+@media (max-width: 639px) {
+  .shadow-card .grid > .flex-col > span:not(:first-child) { font-size: 9px !important; letter-spacing: -0.02em; }
+}
+
+/* Hinweis „Daten sichern?“ auf dem Handy: Button unter den Text statt gequetscht */
+@media (max-width: 639px) {
+  .mb-5.shadow-card.flex.items-center.gap-3 { flex-wrap: wrap; align-items: flex-start; row-gap: 10px; }
+  .mb-5.shadow-card.flex.items-center.gap-3 > .flex-1 { flex: 1 1 calc(100% - 100px); padding-top: 6px; }
+  .mb-5.shadow-card.flex.items-center.gap-3 > button[aria-label="Hinweis ausblenden"] { order: 2; }
+  .mb-5.shadow-card.flex.items-center.gap-3 > button:not([aria-label]) { order: 3; margin-left: 48px; }
+}
