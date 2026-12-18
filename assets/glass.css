@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Glass-Design (Apple-Stil) – liegt als Zusatzebene über dem App-CSS.
+   Entfernen: <link ... glass.css> in index.html löschen.
+   ========================================================================== */
+
+:root {
+  --g-bg: #eef0f5;
+  --g-glass: rgba(255, 255, 255, 0.58);
+  --g-glass-strong: rgba(255, 255, 255, 0.78);
+  --g-stroke: rgba(255, 255, 255, 0.75);
+  --g-hairline: rgba(60, 60, 67, 0.12);
+  --g-fill: rgba(118, 118, 128, 0.10);
+  --g-fill-2: rgba(118, 118, 128, 0.16);
+  --g-blur: saturate(180%) blur(28px);
+  --g-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset,
+              0 0 0 0.5px rgba(0, 0, 0, 0.04),
+              0 8px 30px -12px rgba(30, 30, 60, 0.18);
+  --g-radius: 22px;
+}
+
+/* ---------- Schrift: San Francisco auf Apple-Geräten ---------- */
+html, body, .ts-app, input, textarea, select, button {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    system-ui, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+h1, h2, .text-3xl, .text-4xl { letter-spacing: -0.025em; }
+
+/* ---------- Hintergrund: weiche Farbflächen, damit das Glas wirkt ---------- */
+html { background: var(--g-bg); }
+body { background: transparent !important; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38vmax 38vmax at 12% 8%,  rgba(255, 105, 120, 0.30), transparent 70%),
+    radial-gradient(42vmax 42vmax at 92% 18%, rgba(120, 160, 255, 0.32), transparent 70%),
+    radial-gradient(40vmax 40vmax at 70% 92%, rgba(160, 120, 255, 0.22), transparent 70%),
+    radial-gradient(36vmax 36vmax at 5% 85%,  rgba(80, 210, 200, 0.20), transparent 70%),
+    var(--g-bg);
+}
+.ts-app.bg-\[\#F5F5F7\], .ts-app { background: transparent !important; }
+.min-h-screen.bg-\[\#F5F5F7\], .min-h-dvh.bg-\[\#F5F5F7\] { background: transparent !important; }
+
+/* ---------- Kopfleiste: Glas-Navigationsleiste ---------- */
+header.sticky {
+  background: rgba(246, 247, 251, 0.55) !important;
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border-bottom: 0.5px solid var(--g-hairline) !important;
+}
+
+/* ---------- Karten: Milchglas ---------- */
+.shadow-card,
+.shadow-card-hover {
+  background: var(--g-glass) !important;
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 0.5px solid var(--g-stroke);
+  box-shadow: var(--g-shadow) !important;
+  border-radius: var(--g-radius);
+}
+.hover\:shadow-card-hover:hover { box-shadow: var(--g-shadow), 0 16px 40px -18px rgba(30, 30, 60, 0.28) !important; }
+
+/* Weiße Flächen innerhalb von Glas leicht durchscheinend */
+.shadow-card .bg-white,
+.ts-sheet .bg-white { background-color: rgba(255, 255, 255, 0.62); }
+.shadow-card .bg-\[\#FAFAFA\] { background-color: rgba(255, 255, 255, 0.28); }
+
+/* Graue Eingabe- und Segmentflächen wie iOS-„Fill“ */
+.shadow-card .bg-\[\#F5F5F7\],
+.ts-sheet .bg-\[\#F5F5F7\],
+main .bg-\[\#F5F5F7\],
+.bg-black\/\[0\.05\],
+.bg-black\/\[0\.06\] { background-color: var(--g-fill) !important; }
+
+/* Segment-Control (Meine Projekte / Rechnungen) */
+main .bg-black\/\[0\.06\].rounded-full,
+main .bg-black\/\[0\.05\].rounded-full {
+  background: rgba(255, 255, 255, 0.42) !important;
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+}
+
+/* Eingabefelder: ruhiger Fokus wie iOS */
+input, textarea, select { transition: background-color .2s, box-shadow .2s; }
+input:focus, textarea:focus, select:focus {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 0 0 4px rgba(196, 30, 58, 0.14) !important;
+  outline: none !important;
+}
+
+/* Trennlinien: Haarlinien */
+.border-black\/\[0\.06\], .border-black\/10 { border-color: var(--g-hairline) !important; }
+.divide-y > :not([hidden]) ~ :not([hidden]) { border-color: var(--g-hairline); }
+
+/* ---------- Buttons: flacher, ohne schwere Schatten ---------- */
+button.bg-\[\#C41E3A\], a.bg-\[\#C41E3A\],
+button.bg-\[\#1D1D1F\], a.bg-\[\#1D1D1F\] {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 4px 14px -6px rgba(0, 0, 0, 0.25) !important;
+}
+button { transition: transform .15s ease, background-color .2s, opacity .2s; }
+button:active:not(:disabled) { transform: scale(0.97); }
+
+/* ---------- Sheets / Dialoge: Glas-Sheet ---------- */
+.fixed.inset-0.bg-black\/35 {
+  background: rgba(20, 20, 30, 0.22) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.ts-sheet.bg-white {
+  background: var(--g-glass-strong) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(40px);
+  backdrop-filter: saturate(180%) blur(40px);
+  border: 0.5px solid var(--g-stroke);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 30px 80px -20px rgba(0, 0, 0, 0.30) !important;
+}
+/* Griff oben am Sheet wie bei iOS */
+@media (max-width: 639px) {
+  .ts-sheet::before {
+    content: "";
+    position: absolute;
+    top: 7px; left: 50%;
+    width: 36px; height: 5px;
+    margin-left: -18px;
+    border-radius: 3px;
+    background: rgba(60, 60, 67, 0.25);
+    z-index: 1;
+  }
+}
+
+/* Popover / Auswahlmenüs */
+[data-radix-popper-content-wrapper] > div,
+[role="listbox"], [role="menu"] {
+  background: var(--g-glass-strong) !important;
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 0.5px solid var(--g-stroke) !important;
+}
+
+/* ---------- Toasts: Glas-Pille ---------- */
+[data-sonner-toast][data-styled="true"],
+[data-sonner-toast] {
+  background: rgba(255, 255, 255, 0.72) !important;
+  -webkit-backdrop-filter: var(--g-blur) !important;
+  backdrop-filter: var(--g-blur) !important;
+  border: 0.5px solid var(--g-stroke) !important;
+  border-radius: 18px !important;
+  color: #1d1d1f !important;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* ---------- Bewegung reduzieren respektieren ---------- */
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) { transform: none; }
+}
+
+/* Geräte ohne backdrop-filter: deckendere Flächen */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .shadow-card, .shadow-card-hover { background: rgba(255, 255, 255, 0.92) !important; }
+  .ts-sheet.bg-white { background: #fff !important; }
+  header.sticky { background: rgba(246, 247, 251, 0.96) !important; }
+}
