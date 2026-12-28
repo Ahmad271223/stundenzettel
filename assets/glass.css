@@ -200,7 +200,9 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .35; margin-lef
 .shadow-card .min-w-\[720px\] { min-width: 0; }
 
 /* Einträge im Kalender umbrechen statt abschneiden */
-.shadow-card .min-h-\[96px\] > .mt-1 > * { white-space: normal; overflow-wrap: anywhere; line-height: 1.2 !important; }
+.shadow-card .min-h-\[96px\] > .mt-1 > * { line-height: 1.2 !important; }
+.shadow-card .min-h-\[96px\] > .mt-1 > * > span.font-semibold { display: block; white-space: normal; overflow-wrap: anywhere; }
+.shadow-card .min-h-\[96px\] > .mt-1 > * > span.text-\[\#6E6E73\] { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Kalender auf dem Handy: ganze Woche passt auf den Bildschirm */
 @media (max-width: 639px) {
@@ -210,6 +212,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .35; margin-lef
   .shadow-card .min-h-\[96px\] { min-height: 64px; padding: 3px 2px; }
   .shadow-card .min-h-\[96px\] .w-7.h-7 { width: 24px; height: 24px; font-size: 13px; }
   .shadow-card .min-h-\[96px\] > .mt-1 { margin-top: 2px; }
+  .shadow-card .min-h-\[96px\] > .mt-1 > * > span.text-\[\#6E6E73\] { display: none; }
   .shadow-card .min-h-\[96px\] > .flex.justify-between > :not(:first-child) { display: none; }
   .shadow-card .min-h-\[96px\] > .flex.justify-between { justify-content: center; }
   .shadow-card .min-h-\[96px\] > .mt-1 > * { text-align: center; padding-top: 3px !important; padding-bottom: 3px !important; font-size: 10px !important; padding-left: 2px !important; padding-right: 2px !important; border-radius: 6px; }
@@ -228,3 +231,6 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: .35; margin-lef
   .mb-5.shadow-card.flex.items-center.gap-3 > button[aria-label="Hinweis ausblenden"] { order: 2; }
   .mb-5.shadow-card.flex.items-center.gap-3 > button:not([aria-label]) { order: 3; margin-left: 48px; }
 }
+
+/* Desktop: Kalenderkarte nicht leer in die Höhe ziehen */
+.shadow-card:has(.min-w-\[720px\]) { align-self: start; }
