@@ -27,4 +27,4 @@ Unter **Project Settings → API Keys** den **Publishable key** (`sb_publishable
 - Wurde derselbe Eintrag auf beiden Geräten geändert, gilt die neuere Änderung.
 - Werden auf zwei Geräten offline Rechnungen erstellt, kann eine Nummer doppelt vergeben werden. Die App warnt dann im Konto-Fenster.
 - Kostenlose Supabase-Projekte werden bei längerer Nichtbenutzung pausiert. Die Daten am Gerät bleiben, das Projekt lässt sich im Dashboard wieder starten.
-- Mit Konto liegen Kundendaten auf einem Server: Datenschutzerklärung und Auftragsverarbeitungsvertrag (DPA) mit Supabase nicht vergessen.
+- Mit Konto liegen Kundendaten auf einem Server. Vor dem Einschalten Datenschutz, AGB und die Startseite in `website/` anpassen (dort steht: Daten nur auf dem Gerät, kein Konto) und den Auftragsverarbeitungsvertrag (DPA) mit Supabase abschließen.
