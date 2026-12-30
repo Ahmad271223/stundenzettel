@@ -271,3 +271,38 @@ dialog.tsc::backdrop { background: rgba(20, 20, 30, 0.35); -webkit-backdrop-filt
 .ts-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; padding: 12px 16px calc(20px + env(safe-area-inset-bottom)); font-size: 13px; color: #6e6e73; }
 .ts-legal a { padding: 8px 0; }
 .ts-legal a:hover { color: #c41e3a; }
+
+/* Team, Timer, Zahlungen, E-Rechnung */
+.tsx-grow { flex: 1 1 0; min-width: 0; }
+.tsx-strong { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.tsx-soft { font-size: 13px; color: #6e6e73; }
+.tsx-gap { margin-top: 14px; }
+.tsx-timerbox { grid-column: 1 / -1; display: grid; gap: 14px; }
+.tsx-timer, .tsx-startrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.tsx-timer + .tsx-timer, .tsx-timer + .tsx-startrow { border-top: .5px solid rgba(60,60,67,.16); padding-top: 14px; }
+.tsx-startrow > .tsx-grow { flex-basis: 220px; }
+.tsx-timer > .tsx-grow { flex-basis: 130px; }
+.tsx-clock { font-size: 34px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; color: #c41e3a; }
+.is-paused .tsx-clock { color: #8a8a90; }
+.tsx-btns { display: flex; gap: 8px; }
+.tsx-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tsx-form { display: grid; gap: 18px; }
+.tsx-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.tsx-addrow { display: flex; gap: 10px; }
+.tsx-addrow > :first-child { flex: 1; min-width: 0; }
+.tsx-list { margin-top: 10px; }
+.tsx-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 12px 0; border-top: .5px solid rgba(60,60,67,.14); }
+.tsx-list li > .tsx-grow { flex-basis: 150px; }
+.tsx-item { text-align: left; }
+.tsx-two, .tsx-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: start; }
+.tsx-three { display: grid; grid-template-columns: 1fr 1.2fr 1.4fr; gap: 10px; align-items: end; }
+.tsx-choice > div { display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 18px; background: rgba(120,120,128,.1); }
+.tsx-warn { font-size: 14px; line-height: 1.45; padding: 12px 14px; border-radius: 14px; background: rgba(255,149,0,.14); color: #7a4300; }
+.tsx-money { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.tsx-money > * { flex: none; }
+.tsx-bar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: .5px solid rgba(60,60,67,.14); }
+.tsx-bar > .tsx-grow { flex-basis: 170px; }
+.tsx-pill { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; background: rgba(120,120,128,.14); color: #48484d; }
+.tsx-pill.is-paid { background: rgba(52,199,89,.18); color: #146c2e; }
+.tsx-pill.is-late { background: rgba(196,30,58,.13); color: #a91830; }
+@media (max-width: 520px) { .tsx-team li > .tsx-grow { flex-basis: 100%; } .tsx-team li > button { margin-left: -10px; margin-right: 10px; } }
