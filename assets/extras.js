@@ -11,7 +11,7 @@
   var pad = function (n) { return String(n).padStart(2, "0"); };
   var eur = function (n) { return K().eur(n || 0); };
   var num = function (s) { var v = parseFloat(String(s == null ? "" : s).trim().replace(/\.(?=\d{3}(\D|$))/g, String(s).indexOf(",") >= 0 ? "" : ".").replace(",", ".")); return isFinite(v) ? v : 0; };
-  var cents = function (n) { return Math.round((n + Number.EPSILON * Math.sign(n || 1)) * 100) / 100; };
+  var cents = function (n) { return Math.sign(n) * Math.round(+(Math.abs(n) * 100).toFixed(6)) / 100 || 0; };
   var uid = function () { return K().id(); };
   var keyOf = function (y, m0) { return y + "-" + pad(m0 + 1); };
   var dkey = function (d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
