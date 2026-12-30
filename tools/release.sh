@@ -19,7 +19,7 @@ for p in (main, pdf, 'index.html', 'sw.js'):
     open(p, 'w', encoding='utf-8').write(s)
 os.rename(main, 'assets/' + new[0]); os.rename(pdf, 'assets/' + new[1])
 sw = text('sw.js')
-for f in ('assets/cloud-config.js', 'assets/cloud.js', 'assets/supabase-2.121.0.js', 'assets/glass.css', 'assets/extras.js', 'assets/einvoice/pdf-lib-1.17.1.js', 'assets/einvoice/tssans-regular.ttf', 'assets/einvoice/tssans-bold.ttf', 'assets/einvoice/srgb.icc', 'index.html', 'manifest.webmanifest'):
+for f in ('assets/cloud-config.js', 'assets/cloud.js', 'assets/supabase-2.121.0.js', 'assets/glass.css', 'assets/extras.js', 'assets/staff.js', 'assets/staff.css', 'mitarbeiter.html', 'assets/einvoice/pdf-lib-1.17.1.js', 'assets/einvoice/tssans-regular.ttf', 'assets/einvoice/tssans-bold.ttf', 'assets/einvoice/srgb.icc', 'index.html', 'manifest.webmanifest'):
     e = '{url:"%s",revision:"%s"}' % (f, h(f))
     sw, n = re.subn(r'\{url:"%s",revision:"[0-9a-f]+"\}' % re.escape(f), e, sw)
     if not n: sw = sw.replace('precacheAndRoute([', 'precacheAndRoute([' + e + ',', 1)

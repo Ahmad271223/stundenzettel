@@ -32,7 +32,22 @@
     active: function () { return ON && !!session && !locked(); },
     title: function () { return api.active() ? "Konto: " + LABEL[state.status] : "Anmelden"; },
     color: function () { return !api.active() ? "#A1A1A6" : state.status === "error" ? "#FF3B30" : state.status === "ok" ? "#34C759" : "#FF9500"; },
-    sync: function () { return sync(); }
+    sync: function () { return sync(); },
+    // Mitarbeiter am eigenen Handy: laufende Zeiten, Zeiten ohne Projekt, Links
+    staff: { shifts: [], lost: [], links: {} },
+    staffLink: async function (company, employee) {
+      await sync();
+      if (!api.active() || state.status !== "ok") throw new Error("Dafür brauchst du Internet. Bitte gleich noch einmal versuchen.");
+      var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", t = Array.from(crypto.getRandomValues(new Uint8Array(24)), function (b) { return abc[b % 32]; }).join("").replace(/(.{6})(?=.)/g, "$1-");
+      try { check(await sb.rpc("ts_staff_link", { p_company: company, p_employee: employee, p_token: t })); } catch (e) { throw new Error(german(e)); }
+      sync();
+      return { code: t, url: location.origin + location.pathname.replace(/[^/]*$/, "") + "mitarbeiter.html#" + t };
+    },
+    staffStop: async function (id, end) {
+      try { var r = check(await sb.rpc("ts_shift_stop", { p_id: id, p_end: end ? new Date(end).toISOString() : null })); } catch (e) { throw new Error(german(e)); }
+      await sync(); return r;
+    },
+    staffDiscard: async function (id) { check(await sb.from("ts_shifts").delete().eq("id", id)); await sync(); }
   };
   if (!ON) return;
 
@@ -160,6 +175,23 @@
     if (n && channel) channel.postMessage("reload");
     return n;
   }
+  // Fertige Zeiten der Mitarbeiter abholen. Gelöscht wird auf dem Server erst, wenn sie im Konto stehen.
+  async function staffPull(meta) {
+    var rows = check(await sb.from("ts_shifts").select("*")), links = check(await sb.from("ts_staff").select("company_id,employee_id,seen_at"));
+    var local = await readLocal(), add = [], lost = [], done = [];
+    rows.forEach(function (r) {
+      if (!r.entry) return;
+      var key = "entries/" + r.id;
+      if (local[key] || key in meta.shadow || key in meta.dirty) done.push(r.id);
+      else if (local["projects/" + r.project_id]) { add.push(r.entry); done.push(r.id); }
+      else lost.push(r);
+    });
+    if (add.length) { await store.apply({ companies: [], projects: [], invoices: [], entries: add }, []); if (channel) channel.postMessage("reload"); }
+    var map = {}; links.forEach(function (l) { map[l.company_id + "/" + l.employee_id] = l.seen_at || ""; });
+    var next = { shifts: rows.filter(function (r) { return !r.entry; }), lost: lost, links: map };
+    if (JSON.stringify(next) !== JSON.stringify(api.staff)) { api.staff = next; muted = true; store.notify(); muted = false; }
+    return done;
+  }
   async function push(meta, offset) {
     var local = await readLocal();
     if (scan(meta, local)) await store.setMeta("cloud", meta);
@@ -212,8 +244,11 @@
     var meta = await store.readMeta("cloud");
     if (!meta || meta.uid !== session.user.id) return; // Anmeldung noch nicht abgeschlossen
     var n = await merge(meta, offset);
+    var done = await staffPull(meta);
     changed = false;
     await push(meta, offset);
+    done = done.filter(function (id) { return !(("entries/" + id) in meta.dirty); });
+    if (done.length) check(await sb.from("ts_shifts").delete().in("id", done));
     var p = { status: "ok", error: "", last: new Date(), pending: Object.keys(meta.dirty).length };
     if (n || state.last === null) p.dupes = await findDupes();
     set(p);

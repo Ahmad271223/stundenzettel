@@ -38,8 +38,10 @@
   function clock(s) { return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); }
   function company(id) { return K().state().companies.find(function (c) { return c.id === id; }); }
   function setTimers(cid, fn) { var c = company(cid); if (c) K().updateCompany(cid, { timers: fn(c.timers || []) }); }
+  function remote(c) { return window.tsCloud.active() ? window.tsCloud.staff.shifts.filter(function (s) { return s.company_id === c.id; }).map(function (s) { return { id: s.id, remote: true, project_id: s.project_id, employee_id: s.employee_id, name: s.name, start: s.start_at, pause_ms: s.pause_ms, paused_at: s.paused_at }; }) : []; }
+  function running(c) { return (c.timers || []).concat(remote(c)); }
   function start(c, project, emp) {
-    var run = (c.timers || []).find(function (t) { return (t.employee_id || "") === (emp ? emp.id : ""); });
+    var run = running(c).find(function (t) { return (t.employee_id || "") === (emp ? emp.id : ""); });
     if (run) { var p = K().state().projects.find(function (x) { return x.id === run.project_id; }); K().toast.error((emp ? emp.name : "Der Timer") + " läuft schon" + (p ? " bei „" + p.name + "“" : "")); return; }
     setTimers(c.id, function (l) { return l.concat([{ id: uid(), project_id: project.id, employee_id: emp ? emp.id : "", name: emp ? emp.name : "", start: new Date().toISOString(), pause_ms: 0, paused_at: null }]); });
   }
@@ -57,6 +59,10 @@
   function stop(c, t, endMs) {
     if (stopping[t.id]) return Promise.resolve();
     stopping[t.id] = true;
+    if (t.remote) return window.tsCloud.staffStop(t.id, endMs).then(function (r) {
+      if (r === "long") throw new Error("Mehr als 24 Stunden kann ein Eintrag nicht haben. Bitte den Feierabend angeben.");
+      if (r === "short") K().toast.error("Unter einer Minute, nichts eingetragen"); else K().toast.success(t.name + ": Zeit eingetragen");
+    }).catch(fail).then(function () { delete stopping[t.id]; });
     var pause = t.pause_ms || 0, end = endMs || Date.now();
     if (t.paused_at) { var pa = Date.parse(t.paused_at); if (endMs && endMs < pa) { /* Ende vor der offenen Pause */ } else pause += Math.max(0, end - pa); }
     var s0 = new Date(t.start), work = Math.round((end - s0 - pause) / 60000), pm = Math.round(pause / 60000);
@@ -79,7 +85,7 @@
     var k = K(), R = k.React, t = p.timer, c = p.company, now = useNow(!t.paused_at), ask = R.useState(false), end = R.useState("");
     var s = secs(t, now), long = now - Date.parse(t.start) > 12 * 3600000;
     var proj = k.state().projects.find(function (x) { return x.id === t.project_id; });
-    function onStop() { if (!proj) { if (confirm("Das Projekt wurde gelöscht. Timer verwerfen?")) drop(c, t); return; } if (long) { end[1](""); ask[1](true); } else stop(c, t); }
+    function onStop() { if (!proj && !t.remote) { if (confirm("Das Projekt wurde gelöscht. Timer verwerfen?")) drop(c, t); return; } if (long) { end[1](""); ask[1](true); } else stop(c, t); }
     function save(e) {
       e.preventDefault(); var a = end[0].split(":"), d = new Date(t.start); d.setHours(+a[0], +a[1], 0, 0); if (d <= new Date(t.start)) d.setDate(d.getDate() + 1);
       if (d.getTime() > Date.now()) { k.toast.error("Diese Uhrzeit liegt in der Zukunft"); return; }
@@ -88,23 +94,23 @@
     return h("div", { className: "tsx-timer" + (t.paused_at ? " is-paused" : ""), "data-testid": "timer-running" },
       h("div", { className: "tsx-grow" },
         h("div", { className: "tsx-strong" }, t.name || "Arbeitszeit"),
-        h("div", { className: "tsx-soft" }, [p.showProject && proj && proj.name, "seit " + hm(new Date(t.start)) + " Uhr", t.paused_at && "Pause"].filter(Boolean).join(" · "))),
+        h("div", { className: "tsx-soft" }, [p.showProject && proj && proj.name, t.remote && "eigenes Handy", "seit " + hm(new Date(t.start)) + " Uhr", t.paused_at && "Pause"].filter(Boolean).join(" · "))),
       h("div", { className: "tsx-clock", role: "timer" }, clock(s)),
       h("div", { className: "tsx-btns" },
-        h(k.Button, { variant: "soft", onClick: function () { toggle(c, t); } }, t.paused_at ? "Weiter" : "Pause"),
+        !t.remote && h(k.Button, { variant: "soft", onClick: function () { toggle(c, t); } }, t.paused_at ? "Weiter" : "Pause"),
         h(k.Button, { onClick: onStop }, "Stopp")),
       h(k.Dialog, { open: ask[0], onOpenChange: ask[1], title: "Wann war Feierabend?", subtitle: "Der Timer läuft seit " + deDate(dkey(new Date(t.start))) + ", " + hm(new Date(t.start)) + " Uhr. Wurde das Stoppen vergessen?" },
         h("form", { onSubmit: save, className: "tsx-form" },
           h(k.Field, { label: "Arbeitsende" }, h(k.Input, { type: "time", required: true, value: end[0], onChange: function (e) { end[1](e.target.value); } })),
           h("div", { className: "tsx-actions" },
-            h(k.Button, { type: "button", variant: "danger", onClick: function () { if (confirm("Timer verwerfen, ohne Zeit einzutragen?")) { ask[1](false); drop(c, t); } } }, "Verwerfen"),
+            t.remote ? h("span") : h(k.Button, { type: "button", variant: "danger", onClick: function () { if (confirm("Timer verwerfen, ohne Zeit einzutragen?")) { ask[1](false); drop(c, t); } } }, "Verwerfen"),
             h(k.Button, { type: "submit" }, "Eintragen")))));
   }
   function Timer(p) {
     var k = K(), R = k.React; k.useStore();
     var c = company(p.company.id) || p.company, team = c.employees || [], sel = R.useState("");
-    var mine = (c.timers || []).filter(function (t) { return t.project_id === p.project.id; });
-    var busy = {}; (c.timers || []).forEach(function (t) { busy[t.employee_id || ""] = 1; });
+    var mine = running(c).filter(function (t) { return t.project_id === p.project.id; });
+    var busy = {}; running(c).forEach(function (t) { busy[t.employee_id || ""] = 1; });
     var free = team.filter(function (e) { return !busy[e.id]; });
     var emp = free.find(function (e) { return e.id === sel[0]; }) || (free.length === 1 ? free[0] : null);
     var can = team.length ? free.length > 0 : !busy[""];
@@ -120,13 +126,14 @@
   }
   // Laufende Timer der ganzen Firma, über der Projektliste
   function Running(p) {
-    var k = K(); k.useStore(); var c = company(p.company.id) || p.company, l = c.timers || [];
+    var k = K(); k.useStore(); var c = company(p.company.id) || p.company, l = running(c);
     return l.length ? h(k.Card, { className: "p-5 mb-5 tsx-timerbox" }, l.map(function (t) { return h(TimerRow, { key: t.id, timer: t, company: c, showProject: true }); })) : null;
   }
 
   // ---------- Team ----------
   function Team(p) {
     var k = K(), R = k.React, st = k.useStore(), c = company(p.company.id) || p.company, team = c.employees || [];
+    var cl = window.tsCloud, link = R.useState(null), busy = R.useState(false), lost = cl.active() ? cl.staff.lost.filter(function (s) { return s.company_id === c.id; }) : [];
     var name = R.useState(""), sums = R.useState(null), now = new Date(), from = dkey(new Date(now.getFullYear(), now.getMonth(), 1)), to = dkey(new Date(now.getFullYear(), now.getMonth() + 1, 0));
     R.useEffect(function () {
       var live = true, ps = k.state().projects.filter(function (x) { return x.company_id === c.id; });
@@ -141,8 +148,17 @@
       k.updateCompany(c.id, { employees: team.concat([{ id: uid(), name: n }]) }); name[1](""); k.toast.success(n + " angelegt");
     }
     function rename(m) { var n = (prompt("Name ändern", m.name) || "").trim(); if (n && n !== m.name) k.updateCompany(c.id, { employees: team.map(function (x) { return x.id === m.id ? Object.assign({}, x, { name: n }) : x; }) }); }
+    function send(m) {
+      if (cl.staff.links[c.id + "/" + m.id] !== undefined && !confirm("Neuen Link für " + m.name + " erstellen? Der alte Link gilt dann nicht mehr.")) return;
+      busy[1](true); cl.staffLink(c.id, m.id).then(function (l) { link[1]({ name: m.name, url: l.url, code: l.code }); }).catch(fail).then(function () { busy[1](false); });
+    }
+    function share() {
+      var t = "Hallo " + link[0].name + ", hier erfasst du deine Arbeitszeit bei " + c.name + ". Der Link ist nur für dich:";
+      if (navigator.share) navigator.share({ text: t, url: link[0].url }).catch(function () {}); else copy();
+    }
+    function copy() { navigator.clipboard.writeText(link[0].url).then(function () { k.toast.success("Link kopiert"); }, function () { k.toast.error("Kopieren ging nicht. Bitte den Link markieren."); }); }
     function del(m) {
-      if ((c.timers || []).some(function (t) { return t.employee_id === m.id; })) { k.toast.error("Bitte zuerst den laufenden Timer stoppen"); return; }
+      if (running(c).some(function (t) { return t.employee_id === m.id; })) { k.toast.error("Bitte zuerst den laufenden Timer stoppen"); return; }
       if (confirm(m.name + " entfernen? Bereits eingetragene Zeiten bleiben erhalten.")) k.updateCompany(c.id, { employees: team.filter(function (x) { return x.id !== m.id; }) });
     }
     return h("div", null,
@@ -152,12 +168,19 @@
         h("form", { onSubmit: add, className: "tsx-addrow" }, h(k.Input, { value: name[0], maxLength: 60, onChange: function (e) { name[1](e.target.value); }, placeholder: "Vor- und Nachname", "aria-label": "Name des Mitarbeiters" }), h(k.Button, { type: "submit", disabled: !name[0].trim() }, "Anlegen")),
         team.length === 0 ? h("p", { className: "tsx-soft tsx-gap" }, "Noch keine Mitarbeiter angelegt.") :
           h("ul", { className: "tsx-list tsx-team" }, team.map(function (m) {
-            var run = (c.timers || []).find(function (t) { return t.employee_id === m.id; }), pr = run && k.state().projects.find(function (x) { return x.id === run.project_id; });
-            return h("li", { key: m.id }, h("div", { className: "tsx-grow" }, h("div", { className: "tsx-strong" }, m.name),
+            var run = running(c).find(function (t) { return t.employee_id === m.id; }), seen = cl.active() ? cl.staff.links[c.id + "/" + m.id] : undefined, pr = run && k.state().projects.find(function (x) { return x.id === run.project_id; });
+            return h("li", { key: m.id }, h("div", { className: "tsx-grow" }, h("div", { className: "tsx-strong" }, m.name), seen !== undefined && h("div", { className: "tsx-soft" }, seen ? "Eigenes Handy verbunden" : "Link erstellt, noch nicht geöffnet"),
               h("div", { className: "tsx-soft" }, (sums[0] ? k.hours(sums[0][m.id] || 0) : "…") + " diesen Monat" + (run ? (run.paused_at ? " · Pause" : " · arbeitet gerade") + (pr ? " bei " + pr.name : "") : ""))),
+              cl.active() && h(k.Button, { size: "sm", variant: "soft", disabled: busy[0], onClick: function () { send(m); } }, seen === undefined ? "Handy verbinden" : "Neuer Link"),
               h(k.Button, { size: "sm", variant: "ghost", onClick: function () { rename(m); } }, "Umbenennen"),
               h(k.Button, { size: "sm", variant: "danger", onClick: function () { del(m); } }, "Entfernen"));
-          }))));
+          })),
+        cl.on && !cl.active() && h("p", { className: "tsx-soft tsx-gap" }, "Mit einem Konto können Mitarbeiter den Timer auch am eigenen Handy benutzen. Anmelden kannst du dich oben rechts."),
+        lost.map(function (s) { return h("div", { key: s.id, className: "tsx-warn tsx-gap" }, s.name + ", " + deDate(s.entry.date) + ": " + k.hours(s.entry.net_minutes) + " gehören zu einem gelöschten Projekt. ", h("button", { type: "button", className: "tsx-textbtn", onClick: function () { if (confirm("Diese Zeit endgültig verwerfen?")) cl.staffDiscard(s.id).catch(fail); } }, "Verwerfen")); })),
+      h(k.Dialog, { open: !!link[0], onOpenChange: function (o) { if (!o) link[1](null); }, title: "Link für " + (link[0] ? link[0].name : ""), subtitle: "Wer diesen Link hat, kann Zeiten für diese Person erfassen. Schick ihn nur ihr selbst." },
+        link[0] && h("div", { className: "tsx-form" }, h("div", { className: "tsx-link", "data-testid": "staff-link" }, link[0].url),
+          h("p", { className: "tsx-soft" }, "Der Link wird nur jetzt angezeigt. Geht er verloren, erstellst du einfach einen neuen."),
+          h("div", { className: "tsx-actions" }, h(k.Button, { variant: "soft", onClick: copy }, "Kopieren"), h(k.Button, { onClick: share }, "Link senden")))));
   }
   // Auswahl im Eintrag von Hand
   function EmployeePick(p) {

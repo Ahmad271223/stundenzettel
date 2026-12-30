@@ -306,3 +306,5 @@ dialog.tsc::backdrop { background: rgba(20, 20, 30, 0.35); -webkit-backdrop-filt
 .tsx-pill.is-paid { background: rgba(52,199,89,.18); color: #146c2e; }
 .tsx-pill.is-late { background: rgba(196,30,58,.13); color: #a91830; }
 @media (max-width: 520px) { .tsx-team li > .tsx-grow { flex-basis: 100%; } .tsx-team li > button { margin-left: -10px; margin-right: 10px; } }
+.tsx-link { padding: 14px; border-radius: 14px; background: rgba(120,120,128,.12); font-size: 14px; overflow-wrap: anywhere; user-select: all; }
+.tsx-textbtn { font-weight: 600; text-decoration: underline; }

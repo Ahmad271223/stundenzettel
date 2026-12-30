@@ -11,6 +11,25 @@
     <link rel="apple-touch-icon" href="./icon-180.png" />
     <link rel="icon" type="image/png" href="./icon-192.png" />
     <title>Stundenzettel</title>
+    <script>
+      // Kam eine Datei nicht an (kurzer Netz- oder Serverfehler), zweimal neu laden, dann Hinweis zeigen
+      (function () {
+        var KEY = "ts-reload", bad = false;
+        window.addEventListener("error", function (e) {
+          var t = e.target;
+          if (bad || !t || !(t.tagName === "SCRIPT" && (t.defer || t.type === "module") || t.tagName === "LINK" && t.rel === "stylesheet")) return;
+          bad = true;
+          var n = 2;
+          try { n = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, n + 1); } catch (x) {}
+          if (n < 2) { setTimeout(function () { location.reload(); }, 700 * (n + 1)); return; }
+          window.addEventListener("load", function () {
+            try { sessionStorage.removeItem(KEY); } catch (x) {}
+            document.body.innerHTML = '<div style="max-width:420px;margin:20vh auto 0;padding:24px;text-align:center;font:17px/1.5 system-ui,sans-serif"><h1 style="font-size:24px">Die App konnte nicht geladen werden</h1><p>Bitte prüfe dein Internet und versuche es noch einmal. Deine Daten sind davon nicht betroffen.</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:14px 28px;border:0;border-radius:99px;background:#c41e3a;color:#fff;font:inherit;font-weight:600">Neu laden</button></div>';
+          });
+        }, true);
+        window.addEventListener("load", function () { if (!bad) try { sessionStorage.removeItem(KEY); } catch (x) {} });
+      })();
+    </script>
     <script defer src="./assets/cloud-config.js"></script>
     <script defer src="./assets/cloud.js"></script>
     <script defer src="./assets/extras.js"></script>

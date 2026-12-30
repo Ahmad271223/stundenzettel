@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EEF0F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meine Zeit">
+<title>Meine Zeit</title>
+<script>
+      // Kam eine Datei nicht an (kurzer Netz- oder Serverfehler), zweimal neu laden, dann Hinweis zeigen
+      (function () {
+        var KEY = "ts-reload", bad = false;
+        window.addEventListener("error", function (e) {
+          var t = e.target;
+          if (bad || !t || !(t.tagName === "SCRIPT" && (t.defer || t.type === "module") || t.tagName === "LINK" && t.rel === "stylesheet")) return;
+          bad = true;
+          var n = 2;
+          try { n = +sessionStorage.getItem(KEY) || 0; sessionStorage.setItem(KEY, n + 1); } catch (x) {}
+          if (n < 2) { setTimeout(function () { location.reload(); }, 700 * (n + 1)); return; }
+          window.addEventListener("load", function () {
+            try { sessionStorage.removeItem(KEY); } catch (x) {}
+            document.body.innerHTML = '<div style="max-width:420px;margin:20vh auto 0;padding:24px;text-align:center;font:17px/1.5 system-ui,sans-serif"><h1 style="font-size:24px">Die App konnte nicht geladen werden</h1><p>Bitte prüfe dein Internet und versuche es noch einmal. Deine Daten sind davon nicht betroffen.</p><button type="button" onclick="location.reload()" style="margin-top:16px;padding:14px 28px;border:0;border-radius:99px;background:#c41e3a;color:#fff;font:inherit;font-weight:600">Neu laden</button></div>';
+          });
+        }, true);
+        window.addEventListener("load", function () { if (!bad) try { sessionStorage.removeItem(KEY); } catch (x) {} });
+      })();
+    </script>
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="stylesheet" href="./assets/staff.css">
+<script defer src="./assets/cloud-config.js"></script>
+<script defer src="./assets/staff.js"></script>
+</head>
+<body>
+<main id="app" aria-live="off"></main>
+<footer><a href="./website/impressum.html">Impressum</a><a href="./website/datenschutz.html">Datenschutz</a></footer>
+</body>
+</html>
